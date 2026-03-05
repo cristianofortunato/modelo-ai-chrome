@@ -6,7 +6,7 @@ Este repositório contém um projeto de demonstração de inteligência artifici
 
 - O projeto começou como um simples servidor estático com `http-server` para servir arquivos HTML, JS e modelos de IA.
 - Para empacotar a aplicação em Docker, criamos um `Dockerfile` que instala dependências, copia o código e expõe a porta 8080.
-- Inicialmente, a imagem funcionou localmente, mas ao rodar em hardware com arquitetura ARM (Synology DS923+) ocorreram erros de formato. Resolvemos gerando uma imagem multi-plataforma (`amd64` + `arm64`) usando `docker buildx`.
+- Inicialmente, a imagem funcionou localmente, mas ao rodar em hardware com arquitetura ARM ocorreram erros de formato. Resolvemos gerando uma imagem multi-plataforma (`amd64` + `arm64`) usando `docker buildx`.
 - A aplicação utiliza `http-server` (ou em versões posteriores, um servidor Express personalizado) para adicionar headers CORS e de políticas de origem cruzada necessárias para a API de IA.
 - Durante o desenvolvimento, surgiram problemas com os cabeçalhos `Cross-Origin-Opener-Policy` quando a origem não era considerada confiável. Ajustes foram feitos condicionalmente para evitar falhas em ambientes HTTP.
 - Também criamos uma página de configurações (`configuracoes.html`) para baixar modelos caso eles não estejam presentes no cliente.

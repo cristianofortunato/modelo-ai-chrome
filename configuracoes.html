@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações de IA - Download de Modelos</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 { color: #333; font-size: 1.5rem; margin-bottom: 1.5rem; }
+        .setup-card {
+            background: #fafafa;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        .setup-card h2 { font-size: 1rem; margin-top: 0; color: #555; }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        button:hover:not(:disabled) { background-color: #1d4ed8; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none; /* Escondido por padrão */
+        }
+        .progress-bar {
+            width: 0%;
+            height: 10px;
+            background-color: #10b981;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .status-text { font-size: 0.85rem; color: #666; margin-top: 5px; display: block; }
+        .back-link { display: inline-block; margin-top: 1.5rem; color: #2563eb; text-decoration: none; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Configuração de Componentes</h1>
+    
+    <div class="setup-card">
+        <h2>1. Modelo de Linguagem (IA)</h2>
+        <p style="font-size: 0.8rem; color: #888;">Necessário para gerar respostas inteligentes (Gemini Nano).</p>
+        <button id="btn-ai">Baixar Modelo de IA</button>
+        <div class="progress-container" id="progress-ai-container">
+            <div class="progress-bar" id="progress-ai-bar"></div>
+        </div>
+        <span class="status-text" id="status-ai">Status: Aguardando...</span>
+    </div>
+
+    <div class="setup-card">
+        <h2>2. Modelo de Tradução</h2>
+        <p style="font-size: 0.8rem; color: #888;">Necessário para traduzir as respostas para Português.</p>
+        <button id="btn-trans">Baixar Modelo de Tradução</button>
+        <div class="progress-container" id="progress-trans-container">
+            <div class="progress-bar" id="progress-trans-bar"></div>
+        </div>
+        <span class="status-text" id="status-trans">Status: Aguardando...</span>
+    </div>
+
+    <a href="index.html" class="back-link">← Voltar para o Chat</a>
+</div>
+
+<script type="module">
+    // Adicionamos ?v=1 para garantir que o navegador carregue a versão com o método downloadModel
+    import { AIService } from './services/aiService.js?v=1';
+    import { TranslationService } from './services/translationService.js?v=1';
+
+    const aiService = new AIService();
+    const transService = new TranslationService();
+
+    // Elementos AI
+    const btnAi = document.getElementById('btn-ai');
+    const barAi = document.getElementById('progress-ai-bar');
+    const contAi = document.getElementById('progress-ai-container');
+    const statusAi = document.getElementById('status-ai');
+
+    // Elementos Tradução
+    const btnTrans = document.getElementById('btn-trans');
+    const barTrans = document.getElementById('progress-trans-bar');
+    const contTrans = document.getElementById('progress-trans-container');
+    const statusTrans = document.getElementById('status-trans');
+
+    // Usar addEventListener é mais robusto para disparar downloads nativos
+    btnAi.addEventListener('click', async () => {
+        console.log("Iniciando download da IA...");
+        try {
+            btnAi.disabled = true;
+            contAi.style.display = 'block';
+            statusAi.innerText = "Preparando ambiente...";
+
+            await aiService.downloadModel((percent) => {
+                barAi.style.width = percent + '%';
+                statusAi.innerText = `Baixando: ${percent}%`;
+            });
+
+            statusAi.innerText = "✅ Modelo de IA instalado!";
+            statusAi.style.color = "#10b981";
+        } catch (err) {
+            console.error("Erro no download IA:", err);
+            statusAi.innerText = "❌ Erro: " + err.message;
+            btnAi.disabled = false;
+        }
+    });
+
+    btnTrans.addEventListener('click', async () => {
+        console.log("Iniciando download do Tradutor...");
+        try {
+            btnTrans.disabled = true;
+            contTrans.style.display = 'block';
+            statusTrans.innerText = "Baixando componentes de tradução...";
+
+            await transService.initialize();
+
+            barTrans.style.width = '100%';
+            statusTrans.innerText = "✅ Tradutor instalado e pronto!";
+            statusTrans.style.color = "#10b981";
+        } catch (err) {
+            console.error("Erro no download Tradução:", err);
+            statusTrans.innerText = "❌ Erro: " + err.message;
+            btnTrans.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>

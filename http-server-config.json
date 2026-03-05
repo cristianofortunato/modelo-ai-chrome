@@ -1,0 +1,18 @@
+{
+  "port": 8080,
+  "host": "0.0.0.0",
+  "cors": true,
+  "cache": -1,
+  "gzip": false,
+  "broccoli": false,
+  "headers": {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Origin, X-Requested-With, Content-Type, Accept, Authorization",
+    "Cross-Origin-Embedder-Policy": "require-corp",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Permissions-Policy": "browsing-topics=(), interest-cohort=()"
+  },
+  "https": false,
+  "open": "/index.html"
+}
